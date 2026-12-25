@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Team Status</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234d3533'/%3E%3Ccircle cx='50' cy='50' r='16' fill='%23c0e1dc'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#faf9f7; --card:#ffffff; --card2:#f4f1ee; --ink:#1b1917; --ink2:#5f5753; --ink3:#938983;
+  --line:#e7e1dc; --line2:#f0ebe6; --shadow:0 1px 2px rgba(27,25,23,.04),0 8px 24px rgba(27,25,23,.05);
+  --radius:18px; --good:#2f7d5a; --bad:#b4451f;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#131211; --card:#1c1a18; --card2:#242120; --ink:#f4f0ed; --ink2:#b3a9a3; --ink3:#7d736e;
+    --line:#2c2826; --line2:#242120; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100dvh}
+.wrap{max-width:900px;margin:0 auto;padding:24px 20px 64px}
+.wrap.narrow{max-width:460px;padding-top:8vh}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:34px;height:34px;border-radius:11px;background:var(--ink);color:var(--bg);display:grid;place-items:center;
+  font-weight:700;font-size:14px;letter-spacing:-.02em;flex:0 0 auto}
+.who{font-weight:650;font-size:15px;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who-row{display:flex;align-items:center;gap:7px;min-width:0}
+.badge{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:999px;
+  background:var(--card2);color:var(--ink2);border:1px solid var(--line);flex:0 0 auto}
+.badge.master{background:#eee9f8;color:#6b4fa8;border-color:transparent}
+.badge.admin{background:#e9ecf8;color:#4a5db3;border-color:transparent}
+@media (prefers-color-scheme: dark){
+  .badge.master{background:#241a3a;color:#b9a6e6}
+  .badge.admin{background:#1b1f38;color:#9aa7e6}
+}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink2);font:inherit;font-size:12.5px;
+  font-weight:600;padding:7px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.ghost:hover{color:var(--ink);border-color:var(--ink3)}
+
+/* tabs */
+.tabs{display:flex;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;
+  margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--ink2);
+  padding:8px 16px;border-radius:9px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(27,25,23,.1)}
+@media (prefers-color-scheme: dark){.tabs button[aria-pressed="true"]{background:#332f2d;box-shadow:none}}
+
+/* auth */
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;box-shadow:var(--shadow)}
+.auth-card h1{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.auth-card .lead{margin:0 0 20px;font-size:13.5px;color:var(--ink3)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;color:var(--ink3);margin-bottom:5px;font-weight:600}
+.field input{width:100%;background:var(--card2);border:1px solid transparent;border-radius:11px;padding:12px 14px;
+  font:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s}
+.field input:focus{border-color:var(--ink3)}
+.primary{width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:11px;padding:12px 20px;
+  font:inherit;font-size:14px;font-weight:650;cursor:pointer;margin-top:4px}
+.primary:hover{opacity:.9}
+.primary:disabled{opacity:.5;cursor:default}
+.linkish{background:none;border:0;color:var(--ink2);font:inherit;font-size:13px;cursor:pointer;padding:0;
+  text-decoration:underline;text-underline-offset:3px}
+.auth-alt{margin-top:16px;font-size:13px;color:var(--ink3);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.msg{margin-top:12px;font-size:13px;color:var(--ink3);min-height:18px}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--good)}
+
+/* status card */
+.now{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 24px 20px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.now::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--sc,#2f7d5a)}
+.now-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.now-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:650;margin-bottom:8px}
+.now-status{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.1;color:var(--sc,#2f7d5a);display:flex;align-items:center;gap:11px}
+.now-status svg{width:24px;height:24px;flex:0 0 auto;opacity:.92}
+.now-meta{margin-top:11px;font-size:13.5px;color:var(--ink2)}
+.now-meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.bigtime{flex:0 0 auto;text-align:right;padding-left:14px}
+.bigtime .v{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sc,#2f7d5a);line-height:1}
+.bigtime .k{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);font-weight:650;margin-top:5px}
+.card-comment{display:block;width:100%;margin-top:13px;padding:13px 0 0;background:transparent;border:0;
+  border-top:1px solid var(--line2);font:inherit;font-size:14px;color:var(--ink);outline:none}
+.card-comment::placeholder{color:var(--ink3)}
+.now-note{margin-top:13px;padding-top:13px;border-top:1px solid var(--line2);font-size:14px;color:var(--ink2)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+.btn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:13px 12px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;
+  transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease}
+.btn:hover{border-color:var(--bc,var(--ink3));box-shadow:var(--shadow);transform:translateY(-1px)}
+.btn[aria-pressed="true"]{background:var(--card2);border-color:var(--bc);box-shadow:inset 0 0 0 1px var(--bc)}
+.btn svg{width:18px;height:18px;color:var(--bc,var(--ink2))}
+.btn span{font-size:12.5px;font-weight:600;line-height:1.25}
+
+/* panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;
+  margin-top:14px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 3px;font-size:14px;font-weight:650}
+.panel .hint{font-size:12.5px;color:var(--ink3);margin:0 0 14px}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;background:var(--card2);border:1px solid transparent;border-radius:11px;padding:11px 13px;
+  font:inherit;font-size:14px;color:var(--ink);outline:none}
+.add input:focus{border-color:var(--ink3)}
+.add button{background:var(--ink);color:var(--bg);border:0;border-radius:11px;padding:0 16px;font:inherit;
+  font-size:13.5px;font-weight:600;cursor:pointer}
+.items{list-style:none;margin:14px 0 0;padding:0}
+.items li{display:flex;align-items:flex-start;gap:11px;padding:9px 4px;border-bottom:1px solid var(--line2);font-size:14px}
+.items li:last-child{border-bottom:0}
+.items .tick{width:19px;height:19px;flex:0 0 auto;border-radius:6px;border:1.5px solid var(--line);background:transparent;
+  cursor:pointer;display:grid;place-items:center;margin-top:1px;padding:0;color:transparent}
+.items .tick[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.items .tick svg{width:11px;height:11px}
+.items .txt{flex:1;min-width:0;word-break:break-word}
+.items li[data-done="1"] .txt{color:var(--ink3);text-decoration:line-through}
+.items .del{background:transparent;border:0;color:var(--ink3);cursor:pointer;font-size:17px;line-height:1;padding:2px 4px;opacity:0}
+.items li:hover .del{opacity:1}
+.empty{font-size:13px;color:var(--ink3);padding:10px 4px}
+
+/* day view */
+.blocks{display:flex;flex-direction:column;gap:6px}
+.block{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:start;background:var(--bbg);
+  border-left:3px solid var(--bc);border-radius:9px;padding:10px 12px;overflow:hidden}
+.block .t{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;font-weight:600;padding-top:2px}
+.block .n{font-size:13.5px;font-weight:650;color:var(--ink)}
+.block .c{font-size:12px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.block .d{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;font-weight:600;padding-top:2px;white-space:nowrap}
+.block.open .d{color:var(--bc)}
+.summary{margin-top:16px;border-top:1px solid var(--line2);padding-top:13px;display:flex;flex-wrap:wrap;gap:8px}
+.chip2{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);background:var(--card2);
+  border-radius:999px;padding:5px 11px;font-variant-numeric:tabular-nums}
+.chip2 i{width:7px;height:7px;border-radius:50%;display:block}
+
+/* roster */
+.roster{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.person{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-left:3px solid var(--pc,#938983);border-radius:12px;padding:12px 14px}
+.person .pn{font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px;min-width:0}
+.person .pn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .ps{font-size:12.5px;color:var(--pc,#938983);font-weight:600;margin-top:1px}
+.person .pc{font-size:12px;color:var(--ink3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person .pd{font-size:13px;font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink2);white-space:nowrap}
+.person .pm{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.idle{color:var(--ink3) !important}
+
+/* analytics */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px}
+.kpi .kv{font-size:23px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .kl{font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.3}
+.tbl{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.tbl th{text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  font-weight:700;padding:0 8px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line2);vertical-align:middle;font-variant-numeric:tabular-nums}
+.tbl td.name{font-weight:600;font-variant-numeric:normal}
+.tbl tr:last-child td{border-bottom:0}
+.bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;min-width:52px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.split{display:flex;height:12px;border-radius:99px;overflow:hidden;margin:10px 0 12px;background:var(--line2)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--ink2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px;display:block}
+.range{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:2px;gap:2px}
+.range button{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--ink2);
+  padding:5px 11px;border-radius:8px;cursor:pointer}
+.range button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(27,25,23,.1)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:12px}
+.chart .col{flex:1;background:var(--good);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.chart .col.zero{background:var(--line)}
+
+/* admin */
+.urow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line2)}
+.urow:last-child{border-bottom:0}
+.urow .un{font-size:13.5px;font-weight:600}
+.urow .ue{font-size:12px;color:var(--ink3);margin-top:1px}
+.mini{background:transparent;border:1px solid var(--line);color:var(--ink2);font:inherit;font-size:12px;
+  font-weight:600;padding:6px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.mini:hover{color:var(--ink);border-color:var(--ink3)}
+.mini.danger:hover{color:var(--bad);border-color:var(--bad)}
+.foot{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink3)}
+.hidden{display:none !important}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--ink2);
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ============================================================================
+   Team Status: a live availability board for a sales floor.
+   Firebase Auth for accounts, Realtime Database for state, REST + SSE only,
+   so there is no SDK to load and nothing to keep up to date.
+   ============================================================================ */
+
+const DEFAULT_CFG = {
+  db: 'https://whereisomar-86e14-default-rtdb.europe-west1.firebasedatabase.app',
+  key: 'AIzaSyDVvQqS4fpuflApep3e2vLT-MIqjRd_25w'
+};
+const DEFAULT_MASTER = 'omaribrhim1200@gmail.com';
+const DOMAIN = '@aqarmap.sa';
+
+const STATUSES = [
+  { id:'working',   label:'Working',        short:'Working',   color:'#2f7d5a', bg:'#e6f2ec', icon:'<path d="M3 5.5h18v10H3zM8 20h8M12 15.5V20"/>' },
+  { id:'meeting',   label:'In a meeting',   short:'Meeting',   color:'#4a5db3', bg:'#e9ecf8', icon:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.2c2.4.2 4.5 2 4.5 4.8"/>' },
+  { id:'shadowing', label:'Shadowing',      short:'Shadowing', color:'#2b7a78', bg:'#e3f2f1', icon:'<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/>' },
+  { id:'lunch',     label:'Lunch break',    short:'Lunch',     color:'#a9761a', bg:'#fbf0d9', icon:'<path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10"/><path d="M16.5 3c1.5 1.2 2 3 2 5s-.8 3.4-2 4V21"/>' },
+  { id:'prayer',    label:'Prayer break',   short:'Prayer',    color:'#6b4fa8', bg:'#eee9f8', icon:'<path d="M12 3a6.5 6.5 0 1 0 0 13 5 5 0 0 1 0-13Z"/><path d="M18 5.5 18.9 8l2.6.9-2.6.9L18 12.3l-.9-2.5-2.6-.9 2.6-.9Z"/>' },
+  { id:'toilet',    label:'Toilet break',   short:'Away',      color:'#5b6b7a', bg:'#e9eef2', icon:'<path d="M5 3h14v18H5zM5 12h14"/><circle cx="15.2" cy="7.6" r="1.1"/>' },
+  { id:'break',     label:'Break',          short:'Break',     color:'#b4651f', bg:'#fbebdd', icon:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 9.5h1.8a2.2 2.2 0 0 1 0 4.4H17"/><path d="M6 4.5v1.8M10 4v2M14 4.5v1.8"/>' },
+  { id:'off',       label:'Off for the day',short:'Off',       color:'#6b6360', bg:'#efece9', icon:'<path d="M12 3v8"/><path d="M6.5 6.8a8 8 0 1 0 11 0"/>' }
+];
+const BY_ID = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+const AVAILABLE = ['working','meeting','shadowing'];
+const AWAY = ['lunch','prayer','toilet','break','off'];
+
+const LS = { auth:'ts:auth', tab:'ts:tab' };
+const cfg = DEFAULT_CFG;
+
+/* ---------- tiny helpers ---------- */
+function $(s, r){ return (r||document).querySelector(s); }
+function $$(s, r){ return Array.from((r||document).querySelectorAll(s)); }
+function el(tag, cls, html){ const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function load(k,d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const pad = n => String(n).padStart(2,'0');
+function clock(ms){ const d = new Date(ms); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function dur(ms){
+  const s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor((s%3600)/60);
+  if (h) return h+'h '+pad(m)+'m'; if (m) return m+' min'; return s+'s';
+}
+function durShort(ms){
+  const m = Math.max(0, Math.round(ms/60000));
+  if (m < 60) return m+'m';
+  const h = Math.floor(m/60), r = m%60;
+  return h+'h'+(r?' '+r+'m':'');
+}
+function hours(ms){ return (ms/3600000).toFixed(1); }
+function dayKey(ms){ const d = new Date(ms); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function startOfDay(ms){ const d = new Date(ms); d.setHours(0,0,0,0); return d.getTime(); }
+function todayLabel(){ return new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}); }
+function initials(name, email){ const n = (name||'').trim(); if (n) return n.split(/\s+/).map(p=>p[0]).slice(0,2).join('').toUpperCase(); return (email||'?')[0].toUpperCase(); }
+function toast(text, err){
+  const t = el('div'); t.textContent = text;
+  t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:'+(err?'#b4451f':'#1b1917')+';color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw';
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3400);
+}
+
+/* ---------- firebase ---------- */
+const FB = {
+  base(){ return cfg.db.replace(/\/$/,''); },
+  path(p){ return this.base()+'/'+p+'.json'; },
+  async signUp(email, password){
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(cfg.key),
+      { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password, returnSecureToken:true}) });
+    const j = await r.json(); if (!r.ok) throw new Error(authError(j)); return j;
+  },
+  async signIn(email, password){
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(cfg.key),
+      { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password, returnSecureToken:true}) });
+    const j = await r.json(); if (!r.ok) throw new Error(authError(j)); return j;
+  },
+  async reset(email){
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+encodeURIComponent(cfg.key),
+      { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({requestType:'PASSWORD_RESET', email}) });
+    const j = await r.json(); if (!r.ok) throw new Error(authError(j)); return j;
+  },
+  async refresh(){
+    const a = load(LS.auth, null); if (!a) return null;
+    if (a.exp && Date.now() < a.exp) return a;
+    const r = await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(cfg.key),
+      { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refreshToken) });
+    const j = await r.json(); if (!r.ok){ localStorage.removeItem(LS.auth); return null; }
+    const next = { idToken:j.id_token, refreshToken:j.refresh_token, uid:j.user_id, email:a.email,
+                   exp: Date.now() + (+j.expires_in - 60)*1000 };
+    save(LS.auth, next); return next;
+  },
+  async get(p, auth){ const r = await fetch(this.path(p) + (auth?'?auth='+encodeURIComponent(auth):'')); if (!r.ok) throw new Error('read '+r.status); return r.json(); },
+  async put(p, val, auth){
+    const r = await fetch(this.path(p) + '?auth='+encodeURIComponent(auth),
+      { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(val) });
+    if (!r.ok) throw new Error('write '+r.status); return r.json();
+  },
+  async patch(p, val, auth){
+    const r = await fetch(this.path(p) + '?auth='+encodeURIComponent(auth),
+      { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify(val) });
+    if (!r.ok) throw new Error('write '+r.status); return r.json();
+  },
+  async post(p, val, auth){
+    const r = await fetch(this.path(p) + '?auth='+encodeURIComponent(auth),
+      { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(val) });
+    if (!r.ok) throw new Error('write '+r.status); return r.json();
+  },
+  async del(p, auth){
+    const r = await fetch(this.path(p) + '?auth='+encodeURIComponent(auth), { method:'DELETE' });
+    if (!r.ok) throw new Error('delete '+r.status); return true;
+  },
+  watch(p, cb){
+    let es;
+    try { es = new EventSource(this.path(p)); } catch(e){ return ()=>{}; }
+    const h = ev => { try { const d = JSON.parse(ev.data); if (d.path === '/' || d.path === '') cb(d.data || null); } catch(e){} };
+    es.addEventListener('put', h);
+    return () => es.close();
+  }
+};
+function authError(j){
+  const m = (j && j.error && j.error.message) || '';
+  if (m.includes('EMAIL_EXISTS')) return 'That email already has an account. Sign in instead.';
+  if (m.includes('INVALID_LOGIN_CREDENTIALS') || m.includes('INVALID_PASSWORD') || m.includes('EMAIL_NOT_FOUND')) return 'Wrong email or password.';
+  if (m.includes('WEAK_PASSWORD')) return 'That password is too short. Six characters minimum.';
+  if (m.includes('INVALID_EMAIL')) return 'That email does not look right.';
+  if (m.includes('TOO_MANY_ATTEMPTS')) return 'Too many attempts. Wait a minute and try again.';
+  if (m.includes('OPERATION_NOT_ALLOWED')) return 'Email sign-in is not enabled in the Firebase project.';
+  if (m.includes('API_KEY_INVALID') || m.includes('API key not valid')) return 'That API key is not valid.';
+  return m || 'Something went wrong.';
+}
+
+/* ---------- app state ---------- */
+const app = {
+  auth: null, profile: null, master: DEFAULT_MASTER,
+  admins: {}, users: {}, removed: {}, settings: { workStart: '09:00' },
+  live: {}, days: null, tab: load(LS.tab, 'mine'), dayView: 'now',
+  unsubs: [], range: 0
+};
+
+/* ---------- auth flow ---------- */
+async function boot(){
+  app.auth = await FB.refresh();
+  if (!app.auth) return renderAuth();
+  try { await loadSession(); } catch(e){ console.error(e); renderAuth(e.message); }
+}
+
+async function loadSession(){
+  const a = app.auth;
+  // claim the master seat the first time the default owner signs in
+  const master = await FB.get('meta/master', a.idToken).catch(()=>null);
+  if (!master && a.email.toLowerCase() === DEFAULT_MASTER){
+    await FB.put('meta/master', DEFAULT_MASTER, a.idToken).catch(()=>{});
+  }
+  app.master = (await FB.get('meta/master', a.idToken).catch(()=>null)) || DEFAULT_MASTER;
+
+  // make sure this account has a directory row
+  const me = await FB.get('meta/users/'+a.uid, a.idToken).catch(()=>null);
+  if (!me){
+    await FB.put('meta/users/'+a.uid, { email:a.email, name: niceName(a.email), createdAt: Date.now() }, a.idToken).catch(()=>{});
+  }
+  app.profile = me || { email:a.email, name:niceName(a.email) };
+
+  await refreshMeta();
+  await ensureToday();
+  await loadMyDay();
+  subscribeAll();
+  renderApp();
+}
+function niceName(email){ const p = email.split('@')[0]; return p.split(/[._-]+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); }
+function isMaster(){ return app.auth && app.auth.email.toLowerCase() === (app.master||'').toLowerCase(); }
+function isAdmin(){ return isMaster() || !!(app.auth && app.admins[app.auth.uid]); }
+function canSeeTeam(){ return isAdmin(); }
+
+async function refreshMeta(){
+  const t = app.auth.idToken;
+  const [master, admins, users, removed, settings] = await Promise.all([
+    FB.get('meta/master', t).catch(()=>null),
+    FB.get('meta/admins', t).catch(()=>null),
+    FB.get('meta/users', t).catch(()=>null),
+    FB.get('meta/removed', t).catch(()=>null),
+    FB.get('meta/settings', t).catch(()=>null)
+  ]);
+  app.master = master || DEFAULT_MASTER;
+  app.admins = admins || {};
+  app.users = users || {};
+  app.removed = removed || {};
+  app.settings = Object.assign({ workStart:'09:00' }, settings||{});
+  const mine = app.users[app.auth.uid];
+  if (mine) app.profile = mine;
+}
+
+function subscribeAll(){
+  app.unsubs.forEach(f=>f()); app.unsubs = [];
+  app.unsubs.push(FB.watch('meta', () => { refreshMeta().then(softRender); }));
+  const scope = canSeeTeam() ? 'live' : 'live/'+app.auth.uid;
+  app.unsubs.push(FB.watch(scope, d => {
+    if (canSeeTeam()) { app.live = d || {}; }
+    else { app.live = d ? { [app.auth.uid]: d } : {}; }
+    softRender();
+  }));
+  FB.get(canSeeTeam() ? 'live' : 'live/'+app.auth.uid, app.auth.idToken).then(d => {
+    if (canSeeTeam()) app.live = d || {};
+    else app.live = d ? { [app.auth.uid]: d } : {};
+    softRender();
+  }).catch(()=>{});
+}
+
+function softRender(){
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return;
+  renderApp();
+}
+
+/* ---------- status writing ---------- */
+function myLive(){ return app.live[app.auth.uid] || null; }
+
+async function ensureToday(){
+  const t = app.auth.idToken, uid = app.auth.uid;
+  const live = await FB.get('live/'+uid, t).catch(()=>null);
+  const today = dayKey(Date.now());
+  if (live && live.date === today) return;
+  const now = Date.now();
+  if (live && live.lastKey && live.date){
+    await FB.patch('days/'+uid+'/'+live.date+'/'+live.lastKey, { end: startOfDay(now) }, t).catch(()=>{});
+  }
+  const entry = { status:'off', start: now, end: null, comment:'' };
+  const res = await FB.post('days/'+uid+'/'+today, entry, t).catch(()=>null);
+  const key = res && res.name;
+  await FB.put('live/'+uid, {
+    name: app.profile.name || niceName(app.auth.email), status:'off', since: now, comment:'',
+    updatedAt: now, date: today, lastKey: key
+  }, t).catch(()=>{});
+  app.live[uid] = { name: app.profile.name, status:'off', since: now, comment:'', updatedAt: now, date: today, lastKey: key };
+}
+
+async function setStatus(id){
+  const s = BY_ID[id]; if (!s) return;
+  const t = app.auth.idToken, uid = app.auth.uid, now = Date.now(), today = dayKey(now);
+  const live = myLive() || {};
+  if (live.lastKey && live.date === today){
+    await FB.patch('days/'+uid+'/'+today+'/'+live.lastKey, { end: now }, t).catch(()=>{});
+  }
+  const res = await FB.post('days/'+uid+'/'+today, { status:id, start:now, end:null, comment:'' }, t).catch(()=>null);
+  const key = res && res.name;
+  const next = { name: app.profile.name || niceName(app.auth.email), status:id, since:now, comment:'',
+                 updatedAt:now, date:today, lastKey:key, agenda: live.agenda || [] };
+  app.live[uid] = next;
+  renderApp();
+  const ci = document.getElementById('commentIn'); if (ci) ci.focus();
+  await FB.put('live/'+uid, next, t).catch(e=>toast(e.message, true));
+  loadMyDay().then(() => { if (app.dayView === 'today') renderApp(); });
+}
+
+async function setComment(v){
+  const t = app.auth.idToken, uid = app.auth.uid, now = Date.now();
+  const live = myLive() || {};
+  app.live[uid] = Object.assign({}, live, { comment:v, updatedAt:now });
+  if (live.lastKey && live.date) await FB.patch('days/'+uid+'/'+live.date+'/'+live.lastKey, { comment:v }, t).catch(()=>{});
+  await FB.patch('live/'+uid, { comment:v, updatedAt:now }, t).catch(()=>{});
+}
+
+/* ---------- auth screen ---------- */
+let authMode = 'signin';
+function renderAuth(message){
+  const root = document.getElementById('app');
+  root.className = '';
+  const signin = authMode === 'signin', signup = authMode === 'signup';
+  root.innerHTML = `
+  <div class="wrap narrow">
+    <div class="auth-card">
+      <h1>Team Status</h1>
+      <p class="lead">${signup ? 'Create your account with your Aqarmap email.' : 'Live availability for the sales floor.'}</p>
+      ${signup ? `<div class="field"><label>Your name</label><input id="aName" type="text" autocomplete="name" placeholder="Omar Ibrahim"></div>` : ''}
+      <div class="field"><label>Work email</label><input id="aEmail" type="email" autocomplete="username" placeholder="you${DOMAIN}"></div>
+      ${authMode === 'reset' ? '' : `<div class="field"><label>Password</label><input id="aPass" type="password" autocomplete="${signup?'new-password':'current-password'}"></div>`}
+      <button class="primary" id="aGo">${signup ? 'Create account' : authMode === 'reset' ? 'Send reset link' : 'Sign in'}</button>
+      <div class="msg ${message?'err':''}" id="aMsg">${esc(message||'')}</div>
+      <div class="auth-alt">
+        ${signup ? '<button class="linkish" id="toSignin">I already have an account</button><span></span>'
+                 : authMode === 'reset' ? '<button class="linkish" id="toSignin">Back to sign in</button><span></span>'
+                 : '<button class="linkish" id="toSignup">Create an account</button><button class="linkish" id="toReset">Forgot password</button>'}
+      </div>
+    </div>
+    <div class="foot">Aqarmap sales floor. Accounts are limited to ${DOMAIN} addresses.</div>
+  </div>`;
+  const msg = $('#aMsg');
+  const go = async () => {
+    const email = ($('#aEmail').value||'').trim().toLowerCase();
+    const pass = $('#aPass') ? $('#aPass').value : '';
+    const name = $('#aName') ? $('#aName').value.trim() : '';
+    if (!email) return fail('Enter your email.');
+    if (authMode === 'signup'){
+      if (!email.endsWith(DOMAIN) && email !== DEFAULT_MASTER) return fail('Use your Aqarmap email, ending in '+DOMAIN+'.');
+      if (pass.length < 6) return fail('Six characters minimum.');
+    }
+    $('#aGo').disabled = true; msg.className = 'msg'; msg.innerHTML = '<span class="spin"></span>Working';
+    try {
+      if (authMode === 'reset'){
+        await FB.reset(email);
+        msg.className = 'msg ok'; msg.textContent = 'Reset link sent. Check your inbox.';
+        $('#aGo').disabled = false; return;
+      }
+      const j = signup ? await FB.signUp(email, pass) : await FB.signIn(email, pass);
+      save(LS.auth, { idToken:j.idToken, refreshToken:j.refreshToken, uid:j.localId, email,
+                      exp: Date.now() + (+j.expiresIn - 60)*1000 });
+      if (signup && name){
+        await FB.put('meta/users/'+j.localId, { email, name, createdAt: Date.now() }, j.idToken).catch(()=>{});
+      }
+      app.auth = load(LS.auth, null);
+      await loadSession();
+    } catch(e){
+      $('#aGo').disabled = false;
+      fail(e.message);
+    }
+  };
+  function fail(t){ msg.className = 'msg err'; msg.textContent = t; }
+  $('#aGo').onclick = go;
+  $('#aPass') && $('#aPass').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const s1 = $('#toSignup'), s2 = $('#toSignin'), s3 = $('#toReset');
+  if (s1) s1.onclick = () => { authMode = 'signup'; renderAuth(); };
+  if (s2) s2.onclick = () => { authMode = 'signin'; renderAuth(); };
+  if (s3) s3.onclick = () => { authMode = 'reset'; renderAuth(); };
+}
+
+/* ---------- app shell ---------- */
+function signOut(){
+  app.unsubs.forEach(f=>f()); app.unsubs = [];
+  localStorage.removeItem(LS.auth);
+  app.auth = null; app.live = {}; app.days = null;
+  renderAuth();
+}
+
+function renderApp(){
+  if (!app.auth) return renderAuth();
+  const root = document.getElementById('app');
+  root.className = '';
+  const tabs = [['mine','My day']];
+  if (canSeeTeam()) tabs.push(['team','Team'], ['analytics','Analytics']);
+  if (isMaster()) tabs.push(['admin','Admin']);
+  if (!tabs.some(t => t[0] === app.tab)) app.tab = 'mine';
+
+  root.innerHTML = `
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="mark">${esc(initials(app.profile && app.profile.name, app.auth.email))}</div>
+        <div style="min-width:0">
+          <div class="who-row">
+            <div class="who">${esc((app.profile && app.profile.name) || niceName(app.auth.email))}</div>
+            ${isMaster() ? '<span class="badge master">Owner</span>' : isAdmin() ? '<span class="badge admin">Manager</span>' : ''}
+          </div>
+          <div class="sub">${esc(app.auth.email)}</div>
+        </div>
+      </div>
+      <button class="ghost" id="signOut">Sign out</button>
+    </div>
+    <div class="tabs">${tabs.map(([id,label]) => `<button data-tab="${id}" aria-pressed="${app.tab===id}">${label}</button>`).join('')}</div>
+    <div id="view"></div>
+  </div>`;
+  $('#signOut').onclick = signOut;
+  $$('.tabs button').forEach(b => b.onclick = () => {
+    app.tab = b.dataset.tab; save(LS.tab, app.tab);
+    if (app.tab === 'analytics' && !app.days) loadDays().then(renderApp);
+    renderApp();
+  });
+
+  const view = $('#view');
+  if (app.tab === 'mine') renderMine(view);
+  else if (app.tab === 'team') renderTeam(view);
+  else if (app.tab === 'analytics') renderAnalytics(view);
+  else renderAdmin(view);
+}
+
+/* ---------- my day ---------- */
+function renderMine(view){
+  const live = myLive() || { status:'off', since:Date.now(), comment:'' };
+  const s = BY_ID[live.status] || BY_ID.off;
+  const since = live.since || Date.now();
+  view.innerHTML = `
+    <div class="tabs" style="background:transparent;border:0;padding:0;margin-bottom:12px">
+      <button data-v="now" aria-pressed="${app.dayView==='now'}" style="border:1px solid var(--line)">Now</button>
+      <button data-v="today" aria-pressed="${app.dayView==='today'}" style="border:1px solid var(--line)">Today</button>
+    </div>
+    <div id="mineBody"></div>`;
+  $$('.tabs button', view).forEach(b => b.onclick = () => { app.dayView = b.dataset.v; renderMine(view); });
+  const body = $('#mineBody', view);
+
+  if (app.dayView === 'now'){
+    const card = el('section','now');
+    card.style.setProperty('--sc', s.color);
+    card.innerHTML = `
+      <div class="now-head">
+        <div>
+          <div class="now-label">Your status</div>
+          <div class="now-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${s.icon}</svg><span>${esc(s.label)}</span></div>
+          <div class="now-meta">Since <b>${clock(since)}</b></div>
+        </div>
+        <div class="bigtime"><div class="v" data-live>${dur(Date.now()-since)}</div><div class="k">in this status</div></div>
+      </div>
+      <input id="commentIn" class="card-comment" type="text" maxlength="140" autocomplete="off"
+        placeholder="Add a comment for this status, optional" value="${esc(live.comment||'')}">`;
+    body.appendChild(card);
+    const grid = el('div','grid');
+    STATUSES.forEach(st => {
+      const b = el('button','btn'); b.type='button';
+      b.setAttribute('aria-pressed', String(live.status === st.id));
+      b.style.setProperty('--bc', st.color);
+      b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${st.icon}</svg><span>${esc(st.label)}</span>`;
+      b.onclick = () => setStatus(st.id);
+      grid.appendChild(b);
+    });
+    body.appendChild(grid);
+    const ci = $('#commentIn', card);
+    ci.addEventListener('input', () => setComment(ci.value));
+  } else {
+    body.appendChild(dayPanel());
+  }
+
+  const agP = el('section','panel');
+  const agenda = (live.agenda || []);
+  agP.innerHTML = `<h2>Today's agenda</h2><p class="hint">Optional. Only you and your managers see this.</p>
+    <div class="add"><input id="agIn" type="text" maxlength="120" placeholder="Add an item and press enter"><button id="agAdd">Add</button></div>
+    <ul class="items" id="agList"></ul>`;
+  body.appendChild(agP);
+  const list = $('#agList', agP);
+  const draw = () => {
+    list.innerHTML = agenda.length ? '' : '<li class="empty">Nothing yet.</li>';
+    agenda.forEach((a,i) => {
+      const li = el('li'); li.dataset.done = a.done?'1':'0';
+      li.innerHTML = `<button class="tick" aria-checked="${a.done?'true':'false'}">${a.done?'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.3 4.7 9 10 3.3"/></svg>':''}</button>
+        <span class="txt">${esc(a.text)}</span><button class="del">×</button>`;
+      $('.tick', li).onclick = () => { a.done = !a.done; saveAgenda(agenda); draw(); };
+      $('.del', li).onclick = () => { agenda.splice(i,1); saveAgenda(agenda); draw(); };
+      list.appendChild(li);
+    });
+  };
+  const add = () => {
+    const v = $('#agIn', agP).value.trim(); if (!v) return;
+    agenda.push({ id: Math.random().toString(36).slice(2,9), text:v, done:false });
+    $('#agIn', agP).value = ''; saveAgenda(agenda); draw();
+  };
+  $('#agAdd', agP).onclick = add;
+  $('#agIn', agP).addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); add(); } });
+  draw();
+}
+
+async function saveAgenda(agenda){
+  const t = app.auth.idToken, uid = app.auth.uid;
+  app.live[uid] = Object.assign({}, myLive() || {}, { agenda });
+  await FB.patch('live/'+uid, { agenda }, t).catch(()=>{});
+}
+
+function dayPanel(){
+  const p = el('section','panel');
+  const entries = (app.myDay || []).slice().sort((a,b)=>a.start-b.start);
+  if (!entries.length){
+    p.innerHTML = `<h2>Today</h2><div class="empty">Nothing recorded yet today.</div>`;
+    return p;
+  }
+  const total = entries.reduce((a,e)=>a+((e.end||Date.now())-e.start),0);
+  let html = `<h2>Today</h2><p class="hint">${todayLabel()}, ${durShort(total)} tracked</p><div class="blocks">`;
+  entries.forEach((e,i) => {
+    const st = BY_ID[e.status] || BY_ID.off;
+    const open = i === entries.length-1 && !e.end;
+    const mins = ((e.end||Date.now()) - e.start)/60000;
+    html += `<div class="block${open?' open':''}" style="--bc:${st.color};--bbg:${st.bg};height:${Math.max(50,Math.min(240,mins*0.95))}px">
+      <div class="t">${clock(e.start)}</div>
+      <div><div class="n">${esc(st.label)}</div>${e.comment?`<div class="c">${esc(e.comment)}</div>`:''}</div>
+      <div class="d"${open?' data-live-entry="'+e.start+'"':''}>${durShort((e.end||Date.now())-e.start)}</div></div>`;
+  });
+  html += '</div>';
+  const by = {};
+  entries.forEach(e => by[e.status] = (by[e.status]||0) + ((e.end||Date.now()) - e.start));
+  html += '<div class="summary">' + Object.keys(by).map(k => {
+    const st = BY_ID[k] || BY_ID.off;
+    return `<span class="chip2"><i style="background:${st.color}"></i>${esc(st.label)} ${durShort(by[k])}</span>`;
+  }).join('') + '</div>';
+  p.innerHTML = html;
+  return p;
+}
+
+async function loadMyDay(){
+  const d = dayKey(Date.now());
+  const data = await FB.get('days/'+app.auth.uid+'/'+d, app.auth.idToken).catch(()=>null);
+  app.myDay = data ? Object.keys(data).map(k => Object.assign({ key:k }, data[k])) : [];
+}
+
+/* ---------- team ---------- */
+function renderTeam(view){
+  const today = dayKey(Date.now());
+  const people = Object.keys(app.users).map(uid => {
+    const u = app.users[uid], l = app.live[uid];
+    const fresh = l && l.date === today;
+    const st = BY_ID[fresh ? l.status : 'off'] || BY_ID.off;
+    return { uid, name: u.name || u.email, email: u.email, live: l, fresh, st };
+  });
+  const rank = p => p.fresh ? (AVAILABLE.includes(p.live.status) ? 0 : p.live.status === 'off' ? 2 : 1) : 3;
+  people.sort((a,b) => rank(a)-rank(b) || (a.name||'').localeCompare(b.name||''));
+  const avail = people.filter(p => p.fresh && AVAILABLE.includes(p.live.status)).length;
+  const away = people.filter(p => p.fresh && AWAY.includes(p.live.status) && p.live.status !== 'off').length;
+  const idle = people.length - avail - away;
+
+  view.innerHTML = `<div class="panel" style="margin-top:0">
+      <h2>Team right now</h2>
+      <p class="hint">${avail} available, ${away} away, ${idle} not started or off. Updates live.</p>
+      <div class="roster" id="roster"></div>
+    </div>`;
+  const roster = $('#roster', view);
+  people.forEach(p => {
+    const row = el('div','person');
+    row.style.setProperty('--pc', p.fresh ? p.st.color : 'var(--ink3)');
+    const since = p.fresh ? p.live.since : 0;
+    row.innerHTML = `
+      <div style="min-width:0">
+        <div class="pn"><span>${esc(p.name)}</span></div>
+        <div class="ps ${p.fresh?'':'idle'}">${p.fresh ? esc(p.st.label) : 'Not started today'}</div>
+        ${p.live && p.live.comment ? `<div class="pc">${esc(p.live.comment)}</div>` : ''}
+      </div>
+      <div class="pd" ${p.fresh?'data-t="'+since+'"':''}>${p.fresh ? dur(Date.now()-since) : '—'}</div>
+      <div class="pm">${p.fresh ? clock(since) : ''}</div>`;
+    roster.appendChild(row);
+  });
+}
+
+/* ---------- analytics ---------- */
+async function loadDays(){
+  app.days = await FB.get('days', app.auth.idToken).catch(()=>null) || {};
+}
+
+function computeAnalytics(){
+  const days = app.days || {};
+  const now = Date.now();
+  const todayK = dayKey(now);
+  const n = app.range > 0 ? app.range : 1;
+  const fromMs = startOfDay(now) - (n-1)*86400000;
+  const inRange = k => { const d = new Date(k+'T00:00:00').getTime(); return d >= fromMs && d <= now; };
+
+  const rows = [];
+  const teamSplit = {}; STATUSES.forEach(s => teamSplit[s.id] = 0);
+  const perDay = {};   // dateKey -> available ms
+  const hourCover = {}; // hour -> total concurrent (summed across days)
+  let daysSeen = 0, activeToday = 0;
+  const seenDates = new Set();
+
+  Object.keys(app.users).forEach(uid => {
+    const u = app.users[uid];
+    const ud = days[uid] || {};
+    const split = {}; STATUSES.forEach(s => split[s.id] = 0);
+    let firstStarts = [], longest = 0, changes = 0, tracked = 0, avail = 0, away = 0;
+    Object.keys(ud).filter(inRange).forEach(dateK => {
+      const entries = Object.keys(ud[dateK] || {}).map(k => Object.assign({key:k}, ud[dateK][k]))
+        .sort((a,b) => a.start - b.start);
+      if (!entries.length) return;
+      tracked++; seenDates.add(dateK);
+      if (dateK === todayK) activeToday++;
+      entries.forEach((e, i) => {
+        let end = e.end;
+        if (!end) end = Math.min(now, e.start + 9*3600000); // an entry left open never counts as more than a long day
+        const d = Math.max(0, end - e.start);
+        split[e.status] = (split[e.status]||0) + d;
+        teamSplit[e.status] = (teamSplit[e.status]||0) + d;
+        if (AVAILABLE.includes(e.status)){ avail += d; longest = Math.max(longest, d); }
+        else away += d;
+        if (i === 0) firstStarts.push(e.start);
+        changes++;
+        if (AVAILABLE.includes(e.status)){
+          perDay[dateK] = (perDay[dateK]||0) + d;
+          const s0 = new Date(e.start), e0 = new Date(end);
+          for (let h = 9; h < 18; h++){
+            const hs = new Date(s0); hs.setHours(h,0,0,0);
+            const he = new Date(s0); he.setHours(h+1,0,0,0);
+            const ov = Math.min(end, he.getTime()) - Math.max(e.start, hs.getTime());
+            if (ov > 0) hourCover[h] = (hourCover[h]||0) + ov/3600000; // fraction of the hour, so this reads as people
+          }
+        }
+      });
+    });
+    const total = avail + away;
+    rows.push({
+      uid, name: u.name || u.email, email: u.email,
+      avail, away, split, tracked, changes,
+      pct: total ? Math.round(avail/total*100) : 0,
+      avgStart: firstStarts.length ? avgClock(firstStarts) : null,
+      late: firstStarts.length ? avgMinutes(firstStarts) - workStartMinutes() : null,
+      longest,
+      perDay: tracked ? changes/tracked : 0
+    });
+  });
+  rows.sort((a,b) => b.avail - a.avail);
+  const teamAvail = rows.reduce((a,r) => a + r.avail, 0);
+  const teamAway = rows.reduce((a,r) => a + r.away, 0);
+  const teamPct = (teamAvail + teamAway) ? Math.round(teamAvail/(teamAvail+teamAway)*100) : 0;
+  const dates = Array.from(seenDates).sort();
+  const cover = {};
+  for (let h = 9; h < 18; h++) cover[h] = (hourCover[h]||0)/Math.max(1, dates.length);
+  return { rows, teamAvail, teamAway, teamPct, teamSplit, perDay, dates, cover, activeToday };
+}
+function workStartMinutes(){
+  const p = (app.settings.workStart || '09:00').split(':');
+  return (+p[0]||9)*60 + (+p[1]||0);
+}
+function avgMinutes(list){
+  const mins = list.map(ms => { const d = new Date(ms); return d.getHours()*60 + d.getMinutes(); });
+  return Math.round(mins.reduce((a,b)=>a+b,0)/mins.length);
+}
+function avgClock(list){
+  const mins = list.map(ms => { const d = new Date(ms); return d.getHours()*60 + d.getMinutes(); });
+  const avg = Math.round(mins.reduce((a,b)=>a+b,0)/mins.length);
+  return pad(Math.floor(avg/60))+':'+pad(avg%60);
+}
+
+function renderAnalytics(view){
+  if (!app.days){
+    view.innerHTML = `<div class="panel" style="margin-top:0"><p class="hint" style="margin:0"><span class="spin"></span>Loading 30 days of history</p></div>`;
+    loadDays().then(renderApp);
+    return;
+  }
+  const a = computeAnalytics();
+  const peak = Object.keys(a.cover).reduce((m,h) => Math.max(m, a.cover[h]||0), 0);
+  const rangeLabel = app.range === 0 ? 'today' : 'last '+app.range+' days';
+  const maxDay = Math.max(1, ...Object.values(a.perDay));
+  const splitTotal = Object.values(a.teamSplit).reduce((x,y)=>x+y,0) || 1;
+
+  view.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="range">
+        ${[0,7,30].map(r => `<button data-r="${r}" aria-pressed="${app.range===r}">${r===0?'Today':r+' days'}</button>`).join('')}
+      </div>
+      <div class="sub">Activity, not performance. These numbers describe availability.</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kv">${hours(a.teamAvail)}h</div><div class="kl">Available time, team, ${rangeLabel}</div></div>
+      <div class="kpi"><div class="kv">${a.teamPct}%</div><div class="kl">Availability rate</div></div>
+      <div class="kpi"><div class="kv">${peak.toFixed(1)}</div><div class="kl">Peak reps available at once</div></div>
+      <div class="kpi"><div class="kv">${a.activeToday}</div><div class="kl">Tracked anything today</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Where the team's time went</h2>
+      <p class="hint">Across everyone, ${rangeLabel}.</p>
+      <div class="split">${STATUSES.map(s => {
+        const pct = a.teamSplit[s.id]/splitTotal*100;
+        return pct > 0.4 ? `<i style="background:${s.color};width:${pct}%" title="${s.label}"></i>` : '';
+      }).join('')}</div>
+      <div class="legend">${STATUSES.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)} ${durShort(a.teamSplit[s.id]||0)}</span>`).join('')}</div>
+    </div>
+
+    <div class="panel">
+      <h2>Coverage through the day</h2>
+      <p class="hint">Average number of reps available in each hour. The number a manager actually acts on.</p>
+      <div class="chart">${Array.from({length:9}, (_,i) => {
+        const h = 9+i, v = a.cover[h]||0;
+        return `<div class="col${v<0.05?' zero':''}" style="height:${Math.max(2, v/Math.max(1,peak)*100)}%" title="${pad(h)}:00, ${v.toFixed(1)} available"></div>`;
+      }).join('')}</div>
+      <div class="legend" style="margin-top:6px">${Array.from({length:9}, (_,i) => `<span style="flex:1;justify-content:center">${pad(9+i)}</span>`).join('')}</div>
+    </div>
+
+    <div class="panel">
+      <h2>Per person</h2>
+      <p class="hint">Sorted by available time. Longest block is the longest unbroken stretch in a working status.</p>
+      <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>Name</th><th>Available</th><th>Avail %</th><th>Avg start</th><th>Longest block</th><th>Changes/day</th><th>Days</th></tr></thead>
+        <tbody>${a.rows.map(r => `<tr>
+          <td class="name">${esc(r.name)}</td>
+          <td>${hours(r.avail)}h</td>
+          <td><div style="display:flex;align-items:center;gap:7px"><span style="min-width:30px">${r.pct}%</span><div class="bar"><i style="width:${r.pct}%"></i></div></div></td>
+          <td>${r.avgStart || '—'}${r.late != null && r.late > 0 ? ` <span style="color:var(--ink3);font-size:11px">+${r.late}m</span>` : ''}</td>
+          <td>${r.longest ? durShort(r.longest) : '—'}</td>
+          <td>${r.perDay ? r.perDay.toFixed(1) : '—'}</td>
+          <td>${r.tracked}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+
+    ${a.dates.length > 1 ? `<div class="panel">
+      <h2>Available hours per day</h2>
+      <p class="hint">Team total, ${rangeLabel}.</p>
+      <div class="chart">${a.dates.map(k => {
+        const v = (a.perDay[k]||0)/3600000;
+        return `<div class="col${v<0.05?' zero':''}" style="height:${Math.max(2, v/maxDay*100)}%" title="${k}: ${v.toFixed(1)}h"></div>`;
+      }).join('')}</div>
+    </div>` : ''}
+  `;
+  $$('.range button', view).forEach(b => b.onclick = () => { app.range = +b.dataset.r; renderApp(); });
+}
+
+/* ---------- admin ---------- */
+function renderAdmin(view){
+  const uids = Object.keys(app.users);
+  const removedUids = Object.keys(app.removed);
+  view.innerHTML = `
+    <div class="panel" style="margin-top:0">
+      <h2>People</h2>
+      <p class="hint">${uids.length} account${uids.length===1?'':'s'}. Managers can see everyone's status and analytics.</p>
+      <div id="ulist"></div>
+    </div>
+    <div class="panel">
+      <h2>Owner</h2>
+      <p class="hint">The account with full control. You can hand this to someone else; you lose it the moment you save.</p>
+      <div class="field"><label>Owner email</label><input id="masterIn" type="email" value="${esc(app.master)}"></div>
+      <button class="mini" id="masterSave">Save owner</button>
+    </div>
+    <div class="panel">
+      <h2>Workday start</h2>
+      <p class="hint">Used for the lateness column in analytics.</p>
+      <div class="field" style="max-width:180px"><label>Start time</label><input id="wsIn" type="time" value="${esc(app.settings.workStart||'09:00')}"></div>
+      <button class="mini" id="wsSave">Save start time</button>
+    </div>
+    ${removedUids.length ? `<div class="panel">
+      <h2>Removed</h2>
+      <p class="hint">These accounts can no longer read or write anything. Their history is kept for analytics.</p>
+      <div id="rlist"></div>
+    </div>` : ''}`;
+
+  const ulist = $('#ulist', view);
+  uids.sort((a,b) => (app.users[a].name||'').localeCompare(app.users[b].name||''));
+  uids.forEach(uid => {
+    const u = app.users[uid];
+    const isMe = uid === app.auth.uid;
+    const row = el('div','urow');
+    const isOwner = (u.email||'').toLowerCase() === (app.master||'').toLowerCase();
+    row.innerHTML = `<div style="min-width:0"><div class="un">${esc(u.name || u.email)} ${isMe?'<span class="badge">you</span>':''}</div>
+        <div class="ue">${esc(u.email)}</div></div>
+      <div>${isOwner ? '<span class="badge admin">Owner</span>' : app.admins[uid] ? '<span class="badge admin">Manager</span>' : '<span class="badge">Employee</span>'}</div>
+      <div style="display:flex;gap:6px">
+        ${isOwner ? '' : `<button class="mini" data-role="${uid}">${app.admins[uid]?'Make employee':'Make manager'}</button>`}
+        ${isMe || isOwner ? '' : `<button class="mini danger" data-remove="${uid}">Remove</button>`}
+      </div>`;
+    ulist.appendChild(row);
+  });
+  $$('[data-role]', ulist).forEach(b => b.onclick = async () => {
+    const uid = b.dataset.role, t = app.auth.idToken;
+    if (app.admins[uid]) await FB.del('meta/admins/'+uid, t).catch(e=>toast(e.message,true));
+    else await FB.put('meta/admins/'+uid, true, t).catch(e=>toast(e.message,true));
+    await refreshMeta(); renderApp();
+  });
+  $$('[data-remove]', ulist).forEach(b => b.onclick = async () => {
+    const uid = b.dataset.remove, t = app.auth.idToken;
+    if (!confirm('Remove this person? They lose access immediately.')) return;
+    await FB.put('meta/removed/'+uid, true, t).catch(e=>toast(e.message,true));
+    await FB.del('meta/users/'+uid, t).catch(()=>{});
+    await FB.del('meta/admins/'+uid, t).catch(()=>{});
+    await refreshMeta(); renderApp();
+  });
+
+  if (removedUids.length){
+    const rlist = $('#rlist', view);
+    removedUids.forEach(uid => {
+      const row = el('div','urow');
+      row.innerHTML = `<div class="un">${esc(uid)}</div><div></div><button class="mini" data-allow="${uid}">Allow again</button>`;
+      rlist.appendChild(row);
+    });
+    $$('[data-allow]', rlist).forEach(b => b.onclick = async () => {
+      await FB.del('meta/removed/'+b.dataset.allow, app.auth.idToken).catch(()=>{});
+      await refreshMeta(); renderApp();
+    });
+  }
+
+  $('#masterSave', view).onclick = async () => {
+    const v = $('#masterIn', view).value.trim().toLowerCase();
+    if (!v || !v.includes('@')) return toast('Enter a valid email.', true);
+    if (!confirm('Hand full ownership to '+v+'? You will lose the owner role.')) return;
+    await FB.put('meta/master', v, app.auth.idToken).catch(e=>toast(e.message,true));
+    await refreshMeta(); renderApp(); toast('Owner changed.');
+  };
+  $('#wsSave', view).onclick = async () => {
+    const v = $('#wsIn', view).value || '09:00';
+    await FB.put('meta/settings/workStart', v, app.auth.idToken).catch(e=>toast(e.message,true));
+    app.settings.workStart = v; toast('Saved.');
+  };
+}
+
+/* ---------- ticking ---------- */
+setInterval(() => {
+  const live = app.auth ? myLive() : null;
+  if (live){
+    $$('[data-live]').forEach(n => n.textContent = dur(Date.now() - (live.since||Date.now())));
+    $$('[data-live-entry]').forEach(n => n.textContent = durShort(Date.now() - (+n.getAttribute('data-live-entry'))));
+  }
+  $$('[data-t]').forEach(n => n.textContent = dur(Date.now() - (+n.getAttribute('data-t'))));
+}, 1000);
+
+/* ---------- go ---------- */
+boot();
+</script>
+</body>
+</html>
